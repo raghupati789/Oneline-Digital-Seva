@@ -3,620 +3,510 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Online Digital Seva Portal</title>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <title>Oneline Digitalseva - डिजिटल सेवा व प्रिंटिंग पोर्टल</title>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-    body { background: #f1f5f9; color: #1e293b; }
-
-    /* Top Navbar */
-    .navbar {
-      position: sticky; top: 0; z-index: 100;
-      background: #18202c; color: #fff;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --success: #059669;
     }
-    .nav-left { display: flex; align-items: center; gap: 10px; }
-    .wallet-btn {
-      background: #273449; color: #fff; border: 1px solid #3b4d6b;
-      padding: 7px 14px; border-radius: 8px; font-weight: 700; font-size: 15px;
-      cursor: pointer; display: flex; align-items: center; gap: 6px;
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 16px 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     }
-    .wallet-btn:hover { background: #33445e; }
-    .back-home-btn {
-      background: #0f172a; color: #e2e8f0; border: 1px solid #475569;
-      padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
-      cursor: pointer; display: none;
+    header h1 { margin: 0; font-size: 23px; }
+    header p { margin: 4px 0 0; font-size: 13px; opacity: 0.92; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      background: #fff;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
-    .brand-badge {
-      background: #fff; color: #0f172a; font-weight: 800; font-size: 12px;
-      padding: 6px 10px; border-radius: 20px; border: 2px solid #2563eb;
+    nav button {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
     }
-
-    /* Container & Service Cards */
-    .container { max-width: 640px; margin: 16px auto; padding: 0 14px 50px; }
+    nav button.active, nav button:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .container { max-width: 1180px; margin: 16px auto; padding: 0 14px; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
     .card {
-      background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px;
-      padding: 16px; margin-bottom: 16px; position: relative; overflow: hidden;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
     }
-    .icon-box {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
-      height: 105px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; margin-bottom: 14px;
-      position: relative;
+    h2 { margin-top: 0; font-size: 18px; color: #1e3a8a; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .search-box {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
     }
-    .icon-emoji { font-size: 38px; }
-    .tag-pill {
-      margin-top: 6px; padding: 3px 12px; border-radius: 6px;
-      font-size: 11px; font-weight: 700; color: #fff;
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 12px;
     }
-    .fee-badge {
-      position: absolute; bottom: 10px; right: 10px;
-      background: #2563eb; color: #fff; font-size: 11px; font-weight: 700;
-      padding: 4px 8px; border-radius: 6px;
+    .portal-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; color: #0f172a; }
-    .card p { font-size: 13px; color: #64748b; margin-bottom: 14px; }
-    .apply-btn {
-      width: 100%; background: #198754; color: #fff; border: none;
-      padding: 11px; border-radius: 8px; font-size: 15px; font-weight: 700;
-      cursor: pointer; transition: background 0.2s;
+    .portal-item h3 { margin: 0 0 6px; font-size: 15px; }
+    .portal-item p { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+    .btn {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+      margin-right: 4px;
+      margin-top: 4px;
     }
-    .apply-btn:hover { background: #157347; }
-
-    /* Tool Panels */
-    .tool-panel { display: none; }
-    .form-group { margin-bottom: 12px; text-align: left; }
-    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
-    .form-group input, .form-group select {
-      width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
+    .btn:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); }
+    .btn-success:hover { background: #047857; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; align-items: flex-end; }
+    .form-group { flex: 1; min-width: 170px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    .form-group input, .form-group select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13.5px;
     }
-    .action-btn {
-      background: #2563eb; color: #fff; border: none; padding: 10px 16px;
-      border-radius: 8px; font-weight: 700; cursor: pointer; margin-right: 8px; margin-top: 6px;
+    textarea { min-height: 180px; resize: vertical; }
+    .preview-box { background: #e2e8f0; padding: 12px; border-radius: 8px; text-align: center; overflow-x: auto; margin-top: 10px; }
+    canvas { max-width: 100%; border: 1px solid #94a3b8; background: #fff; display: block; margin: 8px auto; }
+    #receiptOutput {
+      border: 1px dashed #334155;
+      padding: 14px;
+      max-width: 360px;
+      margin: 12px auto;
+      background: #fff;
+      font-size: 13.5px;
     }
-    .print-btn {
-      background: #0f172a; color: #fff; border: none; padding: 10px 16px;
-      border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 6px;
-    }
-
-    .pdf-preview-box {
-      margin-top: 10px; padding: 10px; background: #f8fafc;
-      border: 1px solid #cbd5e1; border-radius: 10px; text-align: center; display: none;
-    }
-    .pdf-preview-box canvas {
-      max-width: 100%; height: auto; border: 1px solid #94a3b8; border-radius: 6px; background: #fff;
-    }
-    /* PVC Card Preview */
-    .pvc-sheet {
-      margin-top: 16px; background: #fff; border: 1px dashed #94a3b8;
-      padding: 14px; border-radius: 10px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
-    }
-    .pvc-card {
-      width: 324px; height: 204px; border: 2px solid #1e293b; border-radius: 10px;
-      padding: 12px; background: linear-gradient(135deg, #ffffff 70%, #eff6ff 100%);
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .pvc-header { font-size: 12px; font-weight: 800; color: #1d4ed8; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
-    .pvc-body { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
-    .pvc-photo-box {
-      width: 72px; height: 88px; border: 1px solid #64748b; border-radius: 4px;
-      overflow: hidden; display: flex; align-items: center; justify-content: center; background: #f8fafc; font-size: 11px;
-    }
-    .pvc-photo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .pvc-info { font-size: 12px; line-height: 1.5; }
-    .pvc-footer { font-size: 10px; color: #475569; border-top: 1px solid #e2e8f0; padding-top: 4px; display: flex; justify-content: space-between; }
-
-    /* Passport Photo Grid */
-    .photo-grid {
-      margin-top: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-      background: #fff; padding: 12px; border-radius: 10px; border: 1px dashed #94a3b8;
-    }
-    .passport-slot {
-      border: 1.5px solid #334155; aspect-ratio: 35 / 45; overflow: hidden;
-      display: flex; align-items: center; justify-content: center; background: #f8fafc;
-    }
-    .passport-slot img { width: 100%; height: 100%; object-fit: cover; }
-
-    /* Wallet Modal */
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
-      align-items: center; justify-content: center; z-index: 200; padding: 16px; overflow-y: auto;
-    }
-    .modal-box {
-      background: #fff; width: 100%; max-width: 390px; border-radius: 14px;
-      padding: 20px; text-align: center; max-height: 92vh; overflow-y: auto;
-    }
-    .amt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-    .amt-opt {
-      padding: 10px; border: 1.5px solid #2563eb; border-radius: 8px;
-      background: #eff6ff; color: #1d4ed8; font-weight: 700; cursor: pointer;
-    }
-    .close-btn {
-      margin-top: 10px; background: #e2e8f0; border: none; padding: 8px 16px;
-      border-radius: 6px; cursor: pointer; font-weight: 600;
-    }
-
     @media print {
-      .navbar, .no-print, .apply-btn, .modal { display: none !important; }
-      body { background: #fff; }
-      .container { max-width: 100%; margin: 0; padding: 0; }
-      .card { border: none; box-shadow: none; padding: 0; }
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: absolute; left: 0; top: 0; width: 100%; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Navigation Bar -->
-  <div class="navbar">
-    <div class="nav-left">
-      <button class="back-home-btn" id="backHomeBtn" onclick="showDashboard()">← सर्व सेवा</button>
-      <button class="wallet-btn" onclick="openWalletModal()">
-        💳 ₹<span id="walletBalance">0</span>
-      </button>
-    </div>
-    <div class="brand-badge">Online Digital Seva Portal</div>
-  </div>
+<header>
+  <h1>Oneline Digitalseva</h1>
+  <p>डिजिटल सेवा पोर्टल, PVC / पासपोर्ट प्रिंटिंग, PDF टूल्स व कृषी केंद्र नोंदवही</p>
+</header>
 
-  <div class="container">
-    <!-- Service Cards List -->
-    <div id="servicesContainer"></div>
+<nav>
+  <button class="active" onclick="openTab('portals', this)">सेवा पोर्टल्स</button>
+  <button onclick="openTab('pvcTool', this)">A4 PVC कार्ड</button>
+  <button onclick="openTab('passportTool', this)">पासपोर्ट फोटो</button>
+  <button onclick="openTab('compressTool', this)">फोटो KB/साइज</button>
+  <button onclick="openTab('enhanceTool', this)">फोटो क्लिअर/क्रॉप</button>
+  <button onclick="openTab('mergePdfTab', this)">Merge PDF</button>
+  <button onclick="openTab('pdfTextTab', this)">PDF to Text</button>
+  <button onclick="openTab('pdfResizeTab', this)">PDF Resize</button>
+  <button onclick="openTab('receiptTool', this)">पावती / टोकन</button>
+  <button onclick="openTab('stockCashTab', this)">स्टॉक व रोकडवही</button>
+</nav>
 
-    <!-- Tool 1: PVC / Smart Card Maker -->
-    <div class="card tool-panel" id="pvcToolPanel">
-      <div class="no-print">
-        <h3 id="pvcToolTitle">🪪 PVC कार्ड लेआउट मेकर</h3>
-        <p>A4 (260 GSM Glossy Photo Paper) व ST-LA4M लॅमिनेशनसाठी कार्ड तयार करा.</p>
+<div class="container">
 
-        <div class="form-group">
-          <label>कार्डचा प्रकार</label>
-          <select id="pvcCardType">
-            <option value="AADHAAR PVC CARD">Aadhaar PVC Card</option>
-            <option value="FARMER ID / AGRI CARD">Farmer ID / Agri Stack Card</option>
-            <option value="MAHA ID CARD">Maha ID / MahaDBT Card</option>
-            <option value="RATION PVC CARD">Ration PVC Card</option>
-            <option value="AYUSHMAN BHARAT CARD">आयुष्मान कार्ड (Ayushman Card)</option>
-            <option value="ABHA HEALTH CARD">आभा कार्ड (ABHA Health Card)</option>
-            <option value="VOTER e-EPIC PVC CARD">Voter e-EPIC PVC Card</option>
-            <option value="PAN PVC CARD">PAN PVC Card</option>
-            <option value="DRIVING LICENCE PVC">Driving Licence PVC Card</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>पूर्ण नाव / तपशील</label>
-          <input type="text" id="pvcName" placeholder="उदा. रमेश देशमुख" />
-        </div>
-        <div class="form-group">
-          <label>कार्ड क्रमांक / आयडी (पूर्वी सेव्ह असल्यास नाव व पत्ता आपोआप भरेल)</label>
-          <input type="text" id="pvcNumber" placeholder="उदा. [Aadhaar Redacted]" oninput="handleNumberAutoFill()" />
-          <small id="autoFillStatus" style="display:block; margin-top:4px; font-size:12px; color:#16a34a; font-weight:600;"></small>
-        </div>
-        <div class="form-group">
-          <label>पूर्ण पत्ता (आधार कार्डप्रमाणे)</label>
-          <input type="text" id="pvcAddress" placeholder="आधार कार्डवरील पूर्ण पत्ता टाका" />
-        </div>
-        <div class="form-group">
-          <label>डाउनलोड केलेली PDF फाइल निवडा (प्रीव्ह्यूसाठी — ऐच्छिक)</label>
-          <input type="file" id="pvcPdfInput" accept="application/pdf,.pdf" onchange="previewPdfFile(event)" />
-          <small id="pdfStatusText" style="display:block; margin-top:4px; font-size:12px; color:#475569;"></small>
-          <div class="pdf-preview-box" id="pdfPreviewBox">
-            <div style="font-size:12px; font-weight:700; color:#1e293b; margin-bottom:6px;">📄 PDF पान प्रीव्ह्यू (तपशील पाहून खाली भरा किंवा फोटो निवडा)</div>
-            <canvas id="pdfCanvas"></canvas>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>फोटो निवडा (ऐच्छिक)</label>
-          <input type="file" id="pvcPhotoInput" accept="image/*" onchange="previewPvcPhoto(event)" />
-        </div>
-
-        <button class="action-btn" onclick="generatePvcPreview()">कार्ड प्रीव्ह्यू तयार करा</button>
-        <button class="print-btn" onclick="window.print()">🖨️ प्रिंट करा (A4)</button>
-        <div style="margin-top:14px; padding-top:10px; border-top:1px solid #e2e8f0;">
-          <div style="font-size:12px; font-weight:700; color:#334155; margin-bottom:6px;">📂 सेव्ह केलेले ग्राहक रेकॉर्ड्स (क्लिक करून ऑटो-फिल करा):</div>
-          <div id="savedCustomersList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-        </div>
+  <!-- 1. PORTALS -->
+  <div id="portals" class="tab-section active">
+    <div class="card">
+      <h2>अधिकृत सेवा व शासकीय पोर्टल्स</h2>
+      <input type="text" id="portalSearch" class="search-box" placeholder="सेवा शोधा (Ration, MahaDBT, PAN, Farmer, CSC, Sarathi, Voter)..." onkeyup="filterPortals()" />
+      <div class="grid" id="portalGrid">
+        <div class="portal-item"><div><h3>Ration Card Portal</h3><p>रेशन कार्ड सेवा व माहिती.</p></div><a href="https://rcms.mahafood.gov.in" target="_blank" rel="noopener noreferrer" class="btn">उघडा</a></div>
+        <div class="portal-item"><div><h3>MahaDBT / Maha ID</h3><p>MahaDBT मुख्य व योजना पोर्टल.</p></div><a href="https://mahadbt.maharashtra.gov.in" target="_blank" rel="noopener noreferrer" class="btn">उघडा</a></div>
+        <div class="portal-item"><div><h3>MahaDBT Farmer Login</h3><p>शेतकरी योजना लॉगिन.</p></div><a href="https://mahadbt.maharashtra.gov.in/Farmer/AgriLogin/AgriLogin" target="_blank" rel="noopener noreferrer" class="btn">उघडा</a></div>
+        <div class="portal-item"><div><h3>Farmer Registry (AgriStack)</h3><p>शेतकरी ओळखपत्र नोंदणी.</p></div><a href="https://mhfr.agristack.gov.in/farmer-registry-mh/#/" target="_blank" rel="noopener noreferrer" class="btn">उघडा</a></div>
+        <div class="portal-item"><div><h3>महिला शेतकरी सेवा</h3><p>महाकृषी महिला शेतकरी अर्ज.</p></div><a href="https://mahakrushi.maharashtra.gov.in/mahila-shetkari-service/apply/" target="_blank" rel="noopener noreferrer" class="btn">उघडा</a></div>
+        <div class="portal-item"><div><h3>PAN Card (UTIITSL)</h3><p>UTIITSL PAN कार्ड सेवा.</p></div><a href="https://www.pan.utiitsl.com/" target="_blank" rel="noopener noreferrer" class="btn">उघडा</a></div>
+        <div class="portal-item"><div><h3>PAN Card (Protean)</h3><p>Protean PAN नोंदणी व संपर्क.</p></div><a href="https://onlineservices.proteantech.in/paam/endUserRegisterContact.html" target="_blank" rel="noopener noreferrer" class="btn">उघडा</a></div>
+        <div class="portal-item"><div><h3>CSC Services</h3><p>CSC / MahaOnline लॉगिन.</p></div><a href="https://cscservices.mahaonline.gov.in/Dashboard/Login.aspx" target="_blank" rel="noopener noreferrer" class="btn">उघडा</a></div>
+        <div class="portal-item"><div><h3>MahaSarathi</h3><p>सारथी / परिवहन सेवा.</p></div><a href="https://mahasarathi.maharashtra.gov.in/home/landing" target="_blank" rel="noopener noreferrer" class="btn">उघडा</a></div>
+        <div class="portal-item"><div><h3>Voter ID / Mobile Link</h3><p>मतदार कार्ड व मोबाइल लिंक.</p></div><a href="https://voters.eci.gov.in" target="_blank" rel="noopener noreferrer" class="btn">उघडा</a></div>
+        <div class="portal-item"><div><h3>myAadhaar</h3><p>आधार डाउनलोड व अपडेट.</p></div><a href="https://myaadhaar.uidai.gov.in" target="_blank" rel="noopener noreferrer" class="btn">उघडा</a></div>
       </div>
-
-      <div class="pvc-sheet">
-        <div class="pvc-card">
-          <div class="pvc-header" id="outCardType">AADHAAR PVC CARD — FRONT</div>
-          <div class="pvc-body">
-            <div class="pvc-photo-box" id="outPvcPhoto">फोटो</div>
-            <div class="pvc-info">
-              <div><strong>नाव:</strong> <span id="outPvcName">-</span></div>
-              <div><strong>क्रमांक:</strong> <span id="outPvcNumber">-</span></div>
-              <div><strong>पत्ता:</strong> <span id="outPvcAddress">-</span></div>
-            </div>
-          </div>
-          <div class="pvc-footer">
-            <span>CSC Print Service</span>
-            <span>ST-LA4M Ready</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tool 2: Passport Photo Maker -->
-    <div class="card tool-panel" id="photoToolPanel">
-      <div class="no-print">
-        <h3>📸 पासपोर्ट साईज फोटो मेकर (260 GSM Glossy Ready)</h3>
-        <p>A4 किंवा 4x6 पेपरनुसार पासपोर्ट साईज फोटो शीट तयार करा आणि थेट प्रिंट घ्या.</p>
-
-        <div class="form-group">
-          <label>ग्राहकाचा फोटो निवडा</label>
-          <input type="file" id="passportInput" accept="image/*" onchange="generatePassportSheet(event)" />
-        </div>
-        <div class="form-group">
-          <label>पेपर साईज (Sheet Size)</label>
-          <select id="photoSheetSize" onchange="refreshPassportCount()">
-            <option value="a4" selected>A4 Sheet (4 कॉलम)</option>
-            <option value="4x6">4x6 Photo Paper (3 कॉलम)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>फोटोची संख्या</label>
-          <select id="photoCount" onchange="refreshPassportCount()">
-            <option value="4">4 Photos</option>
-            <option value="6">6 Photos</option>
-            <option value="8" selected>8 Photos</option>
-            <option value="12">12 Photos</option>
-          </select>
-        </div>
-
-        <button class="print-btn" onclick="window.print()">🖨️ फोटो शीट प्रिंट करा</button>
-      </div>
-
-      <div class="photo-grid" id="passportGrid"></div>
     </div>
   </div>
 
-  <!-- Wallet Recharge Modal -->
-  <div class="modal" id="walletModal">
-    <div class="modal-box">
-      <h3>वॉलेट रिचार्ज करा (Add Money)</h3>
-      <p style="font-size:13px; color:#64748b; margin-top:6px;">
-        सध्याचा बॅलन्स: ₹<span id="modalBalance">0</span>
-      </p>
-
-      <!-- Razorpay Checkout पर्याय -->
-      <div class="amt-grid">
-        <button class="amt-opt" onclick="addMoney(20)">+ ₹20</button>
-        <button class="amt-opt" onclick="addMoney(50)">+ ₹50</button>
-        <button class="amt-opt" onclick="addMoney(100)">+ ₹100</button>
+  <!-- 2. PVC CARD -->
+  <div id="pvcTool" class="tab-section">
+    <div class="card">
+      <h2>A4 Sheet PVC Card Layout (CR80)</h2>
+      <div class="form-row">
+        <div class="form-group"><label>Front Image</label><input type="file" id="pvcFront" accept="image/*" /></div>
+        <div class="form-group"><label>Back Image</label><input type="file" id="pvcBack" accept="image/*" /></div>
+        <div class="form-group"><label>जोड संख्या</label><select id="pvcRows"><option value="1">१ जोड</option><option value="2">२ जोड</option><option value="3">३ जोड</option><option value="4" selected>४ जोड</option></select></div>
       </div>
-
-      <button class="close-btn" onclick="closeWalletModal()">बंद करा</button>
+      <button class="btn" onclick="generatePVCSheet()">शीट तयार करा</button>
+      <button class="btn btn-success" onclick="downloadCanvas('pvcCanvas', 'A4-PVC-Cards.png')">PNG डाउनलोड</button>
+      <button class="btn" style="background:#334155" onclick="printCanvas('pvcCanvas')">प्रिंट</button>
+      <div class="preview-box"><canvas id="pvcCanvas" width="1240" height="1754"></canvas></div>
     </div>
   </div>
 
-  <script>
-    const services = [
-      { title: "Aadhaar PVC Instant", desc: "आधार OTP द्वारे e-Aadhaar डाउनलोड व PVC कार्ड लेआउट तयार करा.", fee: 10, tag: "AADHAAR OTP", color: "#2563eb", icon: "🪪", tool: "pvc", preset: "AADHAAR PVC CARD", portalUrl: "https://myaadhaar.uidai.gov.in/", portalLabel: "myAadhaar अधिकृत पोर्टल" },
-      { title: "Farmer ID Card (AgriStack)", desc: "आधार OTP द्वारे शेतकरी आयडी (Farmer ID) डाउनलोड व प्रिंट.", fee: 10, tag: "FARMER ID", color: "#16a34a", icon: "🌾", tool: "pvc", preset: "FARMER ID / AGRI CARD", portalUrl: "https://mhfr.agristack.gov.in/", portalLabel: "AgriStack Farmer पोर्टल" },
-      { title: "Maha ID / MahaDBT Card", desc: "आधार OTP ने महाराष्ट्र शासन सेवा व MahaDBT / Aaple Sarkar.", fee: 10, tag: "MAHA ID", color: "#ea580c", icon: "🏛️", tool: "pvc", preset: "MAHA ID CARD", portalUrl: "https://aaplesarkar.mahaonline.gov.in/", portalLabel: "Aaple Sarkar / MahaOnline" },
-      { title: "Ration Card (e-Ration)", desc: "आधार / RC नंबर व OTP ने डिजिटल रेशन कार्ड डाउनलोड व प्रिंट.", fee: 10, tag: "RATION CARD", color: "#b45309", icon: "🍚", tool: "pvc", preset: "RATION PVC CARD", portalUrl: "https://nfsa.gov.in/", portalLabel: "NFSA / Mera Ration पोर्टल" },
-      { title: "आयुष्मान कार्ड (Ayushman Card)", desc: "आधार OTP द्वारे PM-JAY आयुष्मान भारत कार्ड डाउनलोड व प्रिंट.", fee: 10, tag: "AYUSHMAN PM-JAY", color: "#059669", icon: "🏥", tool: "pvc", preset: "AYUSHMAN BHARAT CARD", portalUrl: "https://beneficiary.nha.gov.in/", portalLabel: "NHA Beneficiary पोर्टल" },
-      { title: "आभा कार्ड (ABHA Health ID)", desc: "आधार OTP ने 14 अंकी ABHA हेल्थ कार्ड डाउनलोड व प्रिंट.", fee: 10, tag: "ABHA HEALTH ID", color: "#0891b2", icon: "🩺", tool: "pvc", preset: "ABHA HEALTH CARD", portalUrl: "https://abha.abdm.gov.in/", portalLabel: "ABHA अधिकृत पोर्टल" },
-      { title: "Voter ID Card (e-EPIC)", desc: "EPIC / आधार OTP द्वारे Voter e-EPIC PDF डाउनलोड व प्रिंट.", fee: 10, tag: "VOTER e-EPIC", color: "#0284c7", icon: "🗳️", tool: "pvc", preset: "VOTER e-EPIC PVC CARD", portalUrl: "https://voters.eci.gov.in/", portalLabel: "Voters' Service पोर्टल" },
-      { title: "DigiLocker (सर्व कार्ड्स OTP)", desc: "आधार OTP ने PAN, DL, मार्कशीट व सर्व सरकारी कागदपत्रे.", fee: 10, tag: "DIGILOCKER OTP", color: "#4f46e5", icon: "🔐", tool: "pvc", preset: "AADHAAR PVC CARD", portalUrl: "https://www.digilocker.gov.in/", portalLabel: "DigiLocker अधिकृत पोर्टल" },
-      { title: "Pan Original PDF Print", desc: "PAN कार्ड PDF मधून PVC कार्ड तयार करा.", fee: 10, tag: "PAN CARD", color: "#dc2626", icon: "💳", tool: "pvc", preset: "PAN PVC CARD", portalUrl: "https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html", portalLabel: "NSDL / e-PAN पोर्टल" },
-      { title: "DL Pdf Download & Print", desc: "Driving Licence कार्ड लेआउट प्रिंट.", fee: 10, tag: "DL PDF", color: "#9333ea", icon: "🚗", tool: "pvc", preset: "DRIVING LICENCE PVC", portalUrl: "https://parivahan.gov.in/", portalLabel: "Parivahan पोर्टल" },
-      { title: "Passport Photo Maker", desc: "पासपोर्ट साईज फोटो शीट तयार करून प्रिंट करा.", fee: 10, tag: "PHOTO PRINT", color: "#0d9488", icon: "📸", tool: "photo", portalUrl: "https://passportindia.gov.in/", portalLabel: "Passport Seva पोर्टल" }
-    ];
+  <!-- 3. PASSPORT PHOTO -->
+  <div id="passportTool" class="tab-section">
+    <div class="card">
+      <h2>Passport Photo Grid Maker (A4)</h2>
+      <div class="form-row">
+        <div class="form-group"><label>फोटो निवडा</label><input type="file" id="passPhotoInput" accept="image/*" /></div>
+        <div class="form-group"><label>फोटो संख्या</label><select id="passCount"><option value="6">६ फोटो</option><option value="12" selected>१२ फोटो</option><option value="24">२४ फोटो</option><option value="36">३६ फोटो</option></select></div>
+        <div class="form-group"><label>बॉर्डर</label><select id="passBorder"><option value="yes" selected>होय</option><option value="no">नाही</option></select></div>
+      </div>
+      <button class="btn" onclick="generatePassportSheet()">शीट तयार करा</button>
+      <button class="btn btn-success" onclick="downloadCanvas('passCanvas', 'Passport-A4.png')">PNG डाउनलोड</button>
+      <button class="btn" style="background:#334155" onclick="printCanvas('passCanvas')">प्रिंट</button>
+      <div class="preview-box"><canvas id="passCanvas" width="1240" height="1754"></canvas></div>
+    </div>
+  </div>
 
-    let balance = Number(localStorage.getItem('csc_wallet_balance') || 0);
-    let razorpayKeyId = '';
-    let currentPassportSrc = '';
+  <!-- 4. COMPRESS -->
+  <div id="compressTool" class="tab-section">
+    <div class="card">
+      <h2>Image Compressor & Resizer</h2>
+      <div class="form-row">
+        <div class="form-group"><label>फोटो/सही निवडा</label><input type="file" id="compInput" accept="image/*" /></div>
+        <div class="form-group"><label>प्रीसेट</label><select id="presetSize" onchange="applyPreset()"><option value="custom">कस्टम</option><option value="pan_photo">PAN फोटो (213x213)</option><option value="pan_sign">PAN सही (400x200)</option><option value="std_photo">सामान्य फोटो (200x230)</option></select></div>
+        <div class="form-group"><label>Width (px)</label><input type="number" id="compW" value="213" /></div>
+        <div class="form-group"><label>Height (px)</label><input type="number" id="compH" value="213" /></div>
+        <div class="form-group"><label>Quality (0.1 - 1.0)</label><input type="number" id="compQ" value="0.7" step="0.05" min="0.1" max="1.0" /></div>
+      </div>
+      <button class="btn" onclick="compressImage()">रिसाइज करा</button>
+      <a id="compDownload" class="btn btn-success" style="display:none;" download="resized.jpg">डाउनलोड करा</a>
+      <p id="compInfo" style="font-weight:600; color:var(--primary);"></p>
+      <div class="preview-box"><canvas id="compCanvas" width="300" height="300"></canvas></div>
+    </div>
+  </div>
 
-    function renderSavedCustomersList() {
-      const listEl = document.getElementById('savedCustomersList');
-      if (!listEl) return;
-      const customers = getSavedCustomers();
-      const keys = Object.keys(customers);
-      if (keys.length === 0) {
-        listEl.innerHTML = '<span style="font-size:12px; color:#64748b;">अद्याप कोणताही ग्राहक रेकॉर्ड सेव्ह नाही.</span>';
-        return;
-      }
-      listEl.innerHTML = keys.map(k => {
-        const rec = customers[k];
-        return `<span style="display:inline-flex; align-items:center; gap:5px; background:#eff6ff; border:1px solid #93c5fd; color:#1e40af; padding:4px 8px; border-radius:6px; font-size:12px;">
-          <strong style="cursor:pointer;" onclick="loadSavedCustomer('${k}')">${rec.name} (${k})</strong>
-          <button type="button" onclick="deleteSavedCustomer('${k}')" style="border:none; background:transparent; color:#dc2626; font-weight:700; cursor:pointer;">×</button>
-        </span>`;
-      }).join('');
+  <!-- 5. ENHANCE & CROP -->
+  <div id="enhanceTool" class="tab-section">
+    <div class="card">
+      <h2>फोटो क्लिअर व क्रॉप करा</h2>
+      <div class="form-row">
+        <div class="form-group"><label>इमेज निवडा</label><input type="file" id="enhInput" accept="image/*" onchange="loadEnhanceImage()" /></div>
+        <div class="form-group"><label>Brightness (%)</label><input type="range" id="brightRange" min="50" max="180" value="110" oninput="applyEnhance()" /></div>
+        <div class="form-group"><label>Contrast (%)</label><input type="range" id="contrastRange" min="50" max="180" value="115" oninput="applyEnhance()" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Crop Left %</label><input type="number" id="cropL" value="0" min="0" max="45" /></div>
+        <div class="form-group"><label>Crop Right %</label><input type="number" id="cropR" value="0" min="0" max="45" /></div>
+        <div class="form-group"><label>Crop Top %</label><input type="number" id="cropT" value="0" min="0" max="45" /></div>
+        <div class="form-group"><label>Crop Bottom %</label><input type="number" id="cropB" value="0" min="0" max="45" /></div>
+      </div>
+      <button class="btn" onclick="applyEnhance()">लागू करा</button>
+      <button class="btn btn-success" onclick="downloadCanvas('enhCanvas', 'Clean-Image.png')">डाउनलोड करा</button>
+      <div class="preview-box"><canvas id="enhCanvas" width="600" height="400"></canvas></div>
+    </div>
+  </div>
+
+  <!-- 6. MERGE PDF -->
+  <div id="mergePdfTab" class="tab-section">
+    <div class="card">
+      <h2>Merge PDF (अनेक PDF एकत्र करा)</h2>
+      <div class="form-group"><label>२ किंवा अधिक PDF निवडा</label><input type="file" id="mergeFilesInput" accept="application/pdf" multiple onchange="showSelectedFiles()" /></div>
+      <ul id="fileList"></ul>
+      <button class="btn btn-success" onclick="mergePdfs()">PDF एकत्र करून डाउनलोड करा</button>
+      <p id="mergeStatus" style="font-weight:600; color:var(--primary);"></p>
+    </div>
+  </div>
+
+  <!-- 7. PDF TO TEXT -->
+  <div id="pdfTextTab" class="tab-section">
+    <div class="card">
+      <h2>PDF to Text</h2>
+      <div class="form-group"><label>PDF निवडा</label><input type="file" id="pdfTextInput" accept="application/pdf" /></div>
+      <button class="btn" onclick="extractPdfText()">Text काढा</button>
+      <button class="btn btn-success" onclick="downloadTextFile()">TXT डाउनलोड</button>
+      <div class="form-group" style="margin-top:10px;"><textarea id="pdfTextOutput" placeholder="मजकूर येथे दिसेल..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- 8. PDF RESIZE -->
+  <div id="pdfResizeTab" class="tab-section">
+    <div class="card">
+      <h2>PDF Resize / Preview</h2>
+      <div class="form-row">
+        <div class="form-group"><label>PDF निवडा</label><input type="file" id="pdfEditInput" accept="application/pdf" onchange="previewPdfPage()" /></div>
+        <div class="form-group"><label>पान क्र.</label><input type="number" id="pdfPageNum" value="1" min="1" onchange="previewPdfPage()" /></div>
+        <div class="form-group"><label>Scale (%)</label><input type="number" id="pdfScalePercent" value="100" min="25" max="200" step="5" onchange="previewPdfPage()" /></div>
+      </div>
+      <button class="btn" onclick="previewPdfPage()">अपडेट करा</button>
+      <button class="btn btn-success" onclick="downloadCanvas('pdfEditCanvas', 'PDF-Page.png')">PNG डाउनलोड</button>
+      <button class="btn" style="background:#334155" onclick="printCanvas('pdfEditCanvas')">प्रिंट</button>
+      <div class="preview-box"><canvas id="pdfEditCanvas"></canvas></div>
+    </div>
+  </div>
+
+  <!-- 9. RECEIPT -->
+  <div id="receiptTool" class="tab-section">
+    <div class="card">
+      <h2>ग्राहक पावती / टोकन</h2>
+      <div class="form-row">
+        <div class="form-group"><label>ग्राहक नाव</label><input type="text" id="custName" /></div>
+        <div class="form-group"><label>मोबाईल</label><input type="text" id="custPhone" /></div>
+        <div class="form-group"><label>सेवा</label><input type="text" id="serviceName" /></div>
+        <div class="form-group"><label>रक्कम (₹)</label><input type="number" id="serviceAmount" value="50" /></div>
+      </div>
+      <button class="btn" onclick="generateReceipt()">पावती तयार करा</button>
+      <button class="btn btn-success" onclick="window.print()">प्रिंट</button>
+      <div id="printArea"><div id="receiptOutput"><div style="text-align:center; border-bottom:1px solid #000; padding-bottom:6px; margin-bottom:8px;"><strong>Oneline Digitalseva</strong></div><div id="recBody">माहिती भरून पावती तयार करा.</div></div></div>
+    </div>
+  </div>
+
+  <!-- 10. STOCK & CASHBOOK -->
+  <div id="stockCashTab" class="tab-section">
+    <div class="card">
+      <h2>नितीन कृषी केंद्र — स्टॉक रजिस्टर व दैनदिन रोकडवही</h2>
+      <p style="font-size:12.5px; color:var(--muted);">मु बामणपल्ली ता भामरागड जि गडचिरोली | संपर्क: 9421096548, 9404451722 | बियाणे: LCSD0420260105GDC | खत: LCFRD0420260108GDC | कीटकनाशक: LCID0420260251GDC</p>
+      <div class="form-row">
+        <div class="form-group"><label>प्रकार</label><select id="entryType"><option value="स्टॉक आवक (Stock In)">स्टॉक आवक (Stock In)</option><option value="स्टॉक विक्री (Stock Out)">स्टॉक विक्री (Stock Out)</option><option value="रोकड जमा (Cash In)">रोकड जमा (Cash In)</option><option value="रोकड खर्च (Cash Out)">रोकड खर्च (Cash Out)</option></select></div>
+        <div class="form-group"><label>तपशील / माल</label><input type="text" id="entryItem" /></div>
+        <div class="form-group"><label>नग</label><input type="number" id="entryQty" value="0" min="0" /></div>
+        <div class="form-group"><label>रक्कम (₹)</label><input type="number" id="entryAmt" value="0" min="0" /></div>
+      </div>
+      <button class="btn btn-success" onclick="addLedgerEntry()">नोंद जोडा</button>
+      <button class="btn" onclick="window.print()">प्रिंट</button>
+      <button class="btn" style="background:#dc2626" onclick="clearLedgerEntries()">सर्व हटवा</button>
+      <div id="printArea" style="margin-top:12px;">
+        <p id="ledgerSummary" style="font-weight:700; color:#1e3a8a;"></p>
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="background:#e2e8f0; text-align:left;"><th style="padding:7px; border:1px solid #cbd5e1;">दिनांक</th><th style="padding:7px; border:1px solid #cbd5e1;">प्रकार</th><th style="padding:7px; border:1px solid #cbd5e1;">तपशील</th><th style="padding:7px; border:1px solid #cbd5e1;">नग</th><th style="padding:7px; border:1px solid #cbd5e1;">रक्कम (₹)</th></tr></thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+  function filterPortals() {
+    const q = document.getElementById('portalSearch').value.toLowerCase();
+    document.querySelectorAll('#portalGrid .portal-item').forEach(item => {
+      item.style.display = item.innerText.toLowerCase().includes(q) ? 'flex' : 'none';
+    });
+  }
+  function loadImageFromInput(inputId) {
+    return new Promise((resolve) => {
+      const file = document.getElementById(inputId).files[0];
+      if (!file) return resolve(null);
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  async function generatePVCSheet() {
+    const front = await loadImageFromInput('pvcFront');
+    const back = await loadImageFromInput('pvcBack');
+    if (!front && !back) { alert('इमेज निवडा.'); return; }
+    const rows = parseInt(document.getElementById('pvcRows').value);
+    const canvas = document.getElementById('pvcCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const cardW = 505, cardH = 319, startX1 = 80, startX2 = 655, startY = 80, gapY = 70;
+    for (let r = 0; r < rows; r++) {
+      const y = startY + r * (cardH + gapY);
+      if (front) { ctx.drawImage(front, startX1, y, cardW, cardH); ctx.strokeRect(startX1, y, cardW, cardH); }
+      if (back) { ctx.drawImage(back, startX2, y, cardW, cardH); ctx.strokeRect(startX2, y, cardW, cardH); }
     }
-
-    function loadSavedCustomer(key) {
-      document.getElementById('pvcNumber').value = key;
-      handleNumberAutoFill();
-    }
-
-    function deleteSavedCustomer(key) {
-      const customers = getSavedCustomers();
-      delete customers[key];
-      localStorage.setItem('csc_saved_customers', JSON.stringify(customers));
-      renderSavedCustomersList();
-    }
-
-    async function init() {
-      updateBalanceUI();
-      renderServices();
-      refreshPassportCount();
-      renderSavedCustomersList();
-      try {
-        const res = await fetch('/api/config');
-        const data = await res.json();
-        razorpayKeyId = data.keyId;
-      } catch (e) {
-        console.error('Config load error', e);
-      }
-    }
-
-    function updateBalanceUI() {
-      document.getElementById('walletBalance').innerText = balance;
-      document.getElementById('modalBalance').innerText = balance;
-      localStorage.setItem('csc_wallet_balance', balance);
-    }
-
-    function renderServices() {
-      const container = document.getElementById('servicesContainer');
-      container.innerHTML = services.map((s, idx) => `
-        <div class="card">
-          <div class="icon-box">
-            <div class="icon-emoji">${s.icon}</div>
-            <span class="tag-pill" style="background:${s.color}">${s.tag}</span>
-            <span class="fee-badge">₹${s.fee}</span>
-          </div>
-          <h3>${s.title}</h3>
-          <p>${s.desc}</p>
-          ${s.portalUrl ? `
-            <a href="${s.portalUrl}" target="_blank" rel="noopener noreferrer"
-               style="display:block; text-align:center; margin-bottom:10px; padding:9px; border-radius:8px; border:1.5px solid #2563eb; background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:13px; text-decoration:none;">
-              🔗 ${s.portalLabel} (PDF डाउनलोडसाठी)
-            </a>
-          ` : ''}
-          <button class="apply-btn" onclick="useService(${idx})">Apply Now</button>
-        </div>
-      `).join('');
-    }
-
-    function useService(idx) {
-      const service = services[idx];
-      if (balance < service.fee) {
-        alert(`वॉलेटमध्ये पुरेसा बॅलन्स नाही! किमान ₹${service.fee} आवश्यक आहेत. कृपया वॉलेट रिचार्ज करा.`);
-        openWalletModal();
-        return;
-      }
-
-      balance -= service.fee;
-      updateBalanceUI();
-
-      document.getElementById('servicesContainer').style.display = 'none';
-      document.getElementById('pvcToolPanel').style.display = 'none';
-      document.getElementById('photoToolPanel').style.display = 'none';
-      document.getElementById('backHomeBtn').style.display = 'inline-block';
-
-      if (service.tool === 'pvc') {
-        document.getElementById('pvcToolPanel').style.display = 'block';
-        document.getElementById('pvcToolTitle').innerText = `${service.icon} ${service.title}`;
-        if (service.preset) {
-          document.getElementById('pvcCardType').value = service.preset;
-          generatePvcPreview();
-        }
-      } else if (service.tool === 'photo') {
-        document.getElementById('photoToolPanel').style.display = 'block';
-      }
-    }
-
-    function showDashboard() {
-      document.getElementById('pvcToolPanel').style.display = 'none';
-      document.getElementById('photoToolPanel').style.display = 'none';
-      document.getElementById('backHomeBtn').style.display = 'none';
-      document.getElementById('servicesContainer').style.display = 'block';
-    }
-
-    let currentPvcPhotoData = '';
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-
-    async function previewPdfFile(event) {
-      const file = event.target.files[0];
-      const statusEl = document.getElementById('pdfStatusText');
-      const boxEl = document.getElementById('pdfPreviewBox');
-      if (!file) return;
-
-      if (!window.pdfjsLib) {
-        statusEl.style.color = '#dc2626';
-        statusEl.innerText = 'PDF प्रीव्ह्यू लायब्ररी लोड होऊ शकली नाही (इंटरनेट तपासा).';
-        return;
-      }
-
-      statusEl.style.color = '#2563eb';
-      statusEl.innerText = 'PDF वाचली जात आहे...';
-
-      try {
-        const arrayBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        const page = await pdf.getPage(1);
-        const viewport = page.getViewport({ scale: 1.2 });
-        const canvas = document.getElementById('pdfCanvas');
-        const context = canvas.getContext('2d');
-        canvas.height = viewport.height;
-        canvas.width = viewport.width;
-
-        await page.render({ canvasContext: context, viewport }).promise;
-        boxEl.style.display = 'block';
-        statusEl.style.color = '#16a34a';
-        statusEl.innerText = `✅ "${file.name}" (एकूण पाने: ${pdf.numPages}) — पहिले पान प्रीव्ह्यूमध्ये दिसत आहे.`;
-      } catch (err) {
-        boxEl.style.display = 'none';
-        statusEl.style.color = '#dc2626';
-        if (err && (err.name === 'PasswordException' || /password/i.test(err.message || ''))) {
-          statusEl.innerText = '⚠️ ही PDF पासवर्ड-लॉक आहे. कृपया आधी अनलॉक केलेली PDF किंवा स्क्रीनशॉट निवडा.';
-        } else {
-          statusEl.innerText = '⚠️ PDF प्रीव्ह्यू दाखवता आला नाही: ' + (err.message || 'त्रुटी');
-        }
-      }
-    }
-
-
-    function getSavedCustomers() {
-      try {
-        return JSON.parse(localStorage.getItem('csc_saved_customers') || '{}');
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function normalizeCardKey(raw) {
-      return raw.replace(/\s+/g, '').toUpperCase();
-    }
-
-    function handleNumberAutoFill() {
-      const raw = document.getElementById('pvcNumber').value;
-      const key = normalizeCardKey(raw);
-      const statusEl = document.getElementById('autoFillStatus');
-      const customers = getSavedCustomers();
-
-      if (key.length >= 4 && customers[key]) {
-        const record = customers[key];
-        document.getElementById('pvcName').value = record.name || '';
-        document.getElementById('pvcAddress').value = record.address || '';
-        if (record.type) {
-          document.getElementById('pvcCardType').value = record.type;
-        }
-        if (record.photo) {
-          currentPvcPhotoData = record.photo;
-          document.getElementById('outPvcPhoto').innerHTML = `<img src="${record.photo}" alt="Photo" />`;
-        }
-        statusEl.innerText = '✅ सेव्ह केलेला रेकॉर्ड सापडला — नाव व पत्ता ऑटो-फिल झाला!';
-        generatePvcPreview(false);
-      } else {
-        statusEl.innerText = '';
+  }
+  async function generatePassportSheet() {
+    const img = await loadImageFromInput('passPhotoInput');
+    if (!img) { alert('फोटो निवडा.'); return; }
+    const count = parseInt(document.getElementById('passCount').value);
+    const border = document.getElementById('passBorder').value === 'yes';
+    const canvas = document.getElementById('passCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const cols = 6, rows = Math.ceil(count / cols), pW = 175, pH = 225, marginX = 55, marginY = 60, gap = 16;
+    let drawn = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (drawn >= count) break;
+        const x = marginX + c * (pW + gap), y = marginY + r * (pH + gap);
+        ctx.drawImage(img, x, y, pW, pH);
+        if (border) { ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeRect(x, y, pW, pH); }
+        drawn++;
       }
     }
-
-    function previewPvcPhoto(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        currentPvcPhotoData = reader.result;
-        document.getElementById('outPvcPhoto').innerHTML = `<img src="${reader.result}" alt="Photo" />`;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function generatePvcPreview(shouldSave = true) {
-      const type = document.getElementById('pvcCardType').value;
-      const name = document.getElementById('pvcName').value.trim() || 'ग्राहकाचे नाव';
-      const rawNum = document.getElementById('pvcNumber').value.trim();
-      const num = rawNum || 'XXXX XXXX XXXX';
-      const addr = document.getElementById('pvcAddress').value.trim() || 'आधार कार्डवरील पत्ता';
-
-      document.getElementById('outCardType').innerText = type;
-      document.getElementById('outPvcName').innerText = name;
-      document.getElementById('outPvcNumber').innerText = num;
-      document.getElementById('outPvcAddress').innerText = addr;
-
-      const key = normalizeCardKey(rawNum);
-      if (shouldSave && key.length >= 4 && document.getElementById('pvcName').value.trim()) {
-        const customers = getSavedCustomers();
-        customers[key] = {
-          type,
-          name: document.getElementById('pvcName').value.trim(),
-          address: document.getElementById('pvcAddress').value.trim(),
-          photo: currentPvcPhotoData || (customers[key] && customers[key].photo) || ''
-        };
-        localStorage.setItem('csc_saved_customers', JSON.stringify(customers));
-        document.getElementById('autoFillStatus').innerText = '💾 हा रेकॉर्ड पुढील ऑटो-फिलसाठी सेव्ह झाला आहे.';
-        renderSavedCustomersList();
+  }
+  function applyPreset() {
+    const p = document.getElementById('presetSize').value, w = document.getElementById('compW'), h = document.getElementById('compH');
+    if (p === 'pan_photo') { w.value = 213; h.value = 213; }
+    else if (p === 'pan_sign') { w.value = 400; h.value = 200; }
+    else if (p === 'std_photo') { w.value = 200; h.value = 230; }
+  }
+  async function compressImage() {
+    const img = await loadImageFromInput('compInput');
+    if (!img) { alert('इमेज निवडा.'); return; }
+    const w = parseInt(document.getElementById('compW').value), h = parseInt(document.getElementById('compH').value), q = parseFloat(document.getElementById('compQ').value);
+    const canvas = document.getElementById('compCanvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+    const dataUrl = canvas.toDataURL('image/jpeg', q);
+    document.getElementById('compInfo').innerText = `साइज: ${w}x${h} px | अंदाजे: ${Math.round((dataUrl.length * 3 / 4) / 1024)} KB`;
+    const dl = document.getElementById('compDownload'); dl.href = dataUrl; dl.style.display = 'inline-block';
+  }
+  let loadedEnhImg = null;
+  async function loadEnhanceImage() { loadedEnhImg = await loadImageFromInput('enhInput'); applyEnhance(); }
+  function applyEnhance() {
+    if (!loadedEnhImg) return;
+    const b = document.getElementById('brightRange').value, c = document.getElementById('contrastRange').value;
+    const cl = parseFloat(document.getElementById('cropL').value) / 100, cr = parseFloat(document.getElementById('cropR').value) / 100;
+    const ct = parseFloat(document.getElementById('cropT').value) / 100, cb = parseFloat(document.getElementById('cropB').value) / 100;
+    const sx = loadedEnhImg.width * cl, sy = loadedEnhImg.height * ct, sw = loadedEnhImg.width * (1 - cl - cr), sh = loadedEnhImg.height * (1 - ct - cb);
+    const canvas = document.getElementById('enhCanvas');
+    canvas.width = sw; canvas.height = sh;
+    const ctx = canvas.getContext('2d');
+    ctx.filter = `brightness(${b}%) contrast(${c}%)`;
+    ctx.drawImage(loadedEnhImg, sx, sy, sw, sh, 0, 0, sw, sh);
+  }
+  function showSelectedFiles() {
+    const files = document.getElementById('mergeFilesInput').files, list = document.getElementById('fileList');
+    list.innerHTML = '';
+    for (let i = 0; i < files.length; i++) { const li = document.createElement('li'); li.textContent = `${i + 1}. ${files[i].name}`; list.appendChild(li); }
+  }
+  async function mergePdfs() {
+    const files = document.getElementById('mergeFilesInput').files, status = document.getElementById('mergeStatus');
+    if (!files || files.length < 2) { alert('किमान २ PDF निवडा.'); return; }
+    try {
+      status.textContent = 'एकत्र करत आहे...';
+      const mergedPdf = await PDFLib.PDFDocument.create();
+      for (let i = 0; i < files.length; i++) {
+        const pdf = await PDFLib.PDFDocument.load(await files[i].arrayBuffer());
+        const pages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+        pages.forEach(p => mergedPdf.addPage(p));
       }
+      const blob = new Blob([await mergedPdf.save()], { type: 'application/pdf' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Merged-Document.pdf'; a.click();
+      status.textContent = 'पूर्ण झाले व डाउनलोड सुरू!';
+    } catch (e) { status.textContent = 'PDF एकत्र करताना त्रुटी आली.'; }
+  }
+  async function extractPdfText() {
+    const file = document.getElementById('pdfTextInput').files[0];
+    if (!file) { alert('PDF निवडा.'); return; }
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    let out = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      out += `--- पान ${i} ---\n` + content.items.map(it => it.str).join(' ') + '\n\n';
     }
+    document.getElementById('pdfTextOutput').value = out.trim();
+  }
+  function downloadTextFile() {
+    const text = document.getElementById('pdfTextOutput').value;
+    if (!text) { alert('मजकूर नाही.'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'pdf-text.txt'; a.click();
+  }
+  async function previewPdfPage() {
+    const file = document.getElementById('pdfEditInput').files[0];
+    if (!file) return;
+    const pNum = Math.max(1, parseInt(document.getElementById('pdfPageNum').value) || 1);
+    const scalePct = Math.max(25, Math.min(200, parseInt(document.getElementById('pdfScalePercent').value) || 100));
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const page = await pdf.getPage(Math.min(pNum, pdf.numPages));
+    const viewport = page.getViewport({ scale: (scalePct / 100) * 1.5 });
+    const canvas = document.getElementById('pdfEditCanvas');
+    canvas.width = viewport.width; canvas.height = viewport.height;
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+  }
+  function generateReceipt() {
+    const name = document.getElementById('custName').value || 'ग्राहक', phone = document.getElementById('custPhone').value || '-';
+    const srv = document.getElementById('serviceName').value || 'डिजिटल सेवा', amt = document.getElementById('serviceAmount').value || '0';
+    document.getElementById('recBody').innerHTML = `<div><strong>टोकन:</strong> #${Math.floor(1000+Math.random()*9000)}</div><div><strong>दिनांक:</strong> ${new Date().toLocaleString('mr-IN')}</div><div><strong>नाव:</strong> ${name}</div><div><strong>मोबाईल:</strong> ${phone}</div><div><strong>सेवा:</strong> ${srv}</div><div style="margin-top:6px; font-size:15px;"><strong>रक्कम: ₹${amt}/-</strong></div>`;
+  }
+  const LEDGER_KEY = 'nitin_krushi_ledger_v1';
+  function getLedgerData() { try { return JSON.parse(localStorage.getItem(LEDGER_KEY) || '[]'); } catch (e) { return []; } }
+  function saveLedgerData(r) { localStorage.setItem(LEDGER_KEY, JSON.stringify(r)); }
+  function addLedgerEntry() {
+    const type = document.getElementById('entryType').value, item = document.getElementById('entryItem').value.trim();
+    const qty = parseFloat(document.getElementById('entryQty').value) || 0, amt = parseFloat(document.getElementById('entryAmt').value) || 0;
+    if (!item) { alert('तपशील लिहा.'); return; }
+    const rows = getLedgerData(); rows.unshift({ date: new Date().toLocaleDateString('mr-IN'), type, item, qty, amt });
+    saveLedgerData(rows); document.getElementById('entryItem').value = ''; document.getElementById('entryQty').value = '0'; document.getElementById('entryAmt').value = '0';
+    renderLedger();
+  }
+  function clearLedgerEntries() { if (!confirm('सर्व नोंदी हटवायच्या का?')) return; localStorage.removeItem(LEDGER_KEY); renderLedger(); }
+  function renderLedger() {
+    const rows = getLedgerData(), tbody = document.getElementById('ledgerBody');
+    if (!tbody) return;
+    let cashIn = 0, cashOut = 0; tbody.innerHTML = '';
+    rows.forEach(r => {
+      if (r.type.includes('Cash In')) cashIn += r.amt;
+      if (r.type.includes('Cash Out')) cashOut += r.amt;
+      tbody.innerHTML += `<tr><td style="padding:6px; border:1px solid #cbd5e1;">${r.date}</td><td style="padding:6px; border:1px solid #cbd5e1;">${r.type}</td><td style="padding:6px; border:1px solid #cbd5e1;">${r.item}</td><td style="padding:6px; border:1px solid #cbd5e1;">${r.qty}</td><td style="padding:6px; border:1px solid #cbd5e1;">₹${r.amt}</td></tr>`;
+    });
+    document.getElementById('ledgerSummary').innerText = `जमा: ₹${cashIn} | खर्च: ₹${cashOut} | शिल्लक रोकड: ₹${cashIn - cashOut}`;
+  }
+  renderLedger();
+  function downloadCanvas(id, name) { const c = document.getElementById(id); const a = document.createElement('a'); a.download = name; a.href = c.toDataURL('image/png'); a.click(); }
+  function printCanvas(id) { const u = document.getElementById(id).toDataURL('image/png'); const w = window.open('', '_blank'); w.document.write(`<img src="${u}" style="width:100%;" onload="window.print();window.close()" />`); w.document.close(); }
+</script>
 
-    function generatePassportSheet(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        currentPassportSrc = reader.result;
-        refreshPassportCount();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function refreshPassportCount() {
-      const count = Number(document.getElementById('photoCount').value || 8);
-      const sheetSize = document.getElementById('photoSheetSize') ? document.getElementById('photoSheetSize').value : 'a4';
-      const grid = document.getElementById('passportGrid');
-      grid.style.gridTemplateColumns = sheetSize === '4x6' ? 'repeat(3, 1fr)' : 'repeat(4, 1fr)';
-      grid.style.maxWidth = sheetSize === '4x6' ? '420px' : '100%';
-      grid.style.margin = sheetSize === '4x6' ? '16px auto 0' : '16px 0 0';
-
-      let html = '';
-      for (let i = 0; i < count; i++) {
-        html += `<div class="passport-slot" style="border:1.5px solid #1e293b; padding:2px; background:#fff;">${
-          currentPassportSrc ? `<img src="${currentPassportSrc}" alt="Passport" />` : `<span style="font-size:11px;color:#64748b;">Photo ${i + 1}</span>`
-        }</div>`;
-      }
-      grid.innerHTML = html;
-    }
-
-    function openWalletModal() {
-      document.getElementById('walletModal').style.display = 'flex';
-    }
-    function closeWalletModal() {
-      document.getElementById('walletModal').style.display = 'none';
-    }
-
-    async function addMoney(amount) {
-      try {
-        const orderRes = await fetch('/api/create-order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ amount })
-        });
-        const order = await orderRes.json();
-        if (!order.id) {
-          alert('Order तयार करताना त्रुटी आली: ' + (order.error || 'Unknown error'));
-          return;
-        }
-
-        const options = {
-          key: razorpayKeyId,
-          amount: order.amount,
-          currency: 'INR',
-          name: 'Online Digital Seva Portal',
-          description: 'Wallet Recharge ₹' + amount,
-          order_id: order.id,
-          handler: async function (response) {
-            const verifyRes = await fetch('/api/verify-payment', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(response)
-            });
-            const verifyData = await verifyRes.json();
-            if (verifyData.verified) {
-              balance += amount;
-              updateBalanceUI();
-              closeWalletModal();
-              alert(`🎉 ₹${amount} तुमच्या वॉलेटमध्ये यशस्वीपणे जमा झाले!`);
-            } else {
-              alert('पेमेंट व्हेरिफिकेशन अयशस्वी झाले.');
-            }
-          }
-        };
-        const rzp = new Razorpay(options);
-        rzp.open();
-      } catch (err) {
-        alert('सर्व्हरशी संपर्क होऊ शकला नाही: ' + err.message);
-      }
-    }
-
-    init();
-  </script>
 </body>
 </html>
